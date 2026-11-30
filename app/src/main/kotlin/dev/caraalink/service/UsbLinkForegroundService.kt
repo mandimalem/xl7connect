@@ -160,6 +160,18 @@ class UsbLinkForegroundService : Service() {
                 stopping = true
                 stopSelfCleanly()
             }
+            ACTION_RETRY -> {
+                Log.i(TAG, "onStartCommand: ACTION_RETRY")
+                val accessory = pendingAccessory
+                if (accessory != null) {
+                    stopping = false
+                    transportReconnectAttempts = 0
+                    beginSession(accessory)
+                } else {
+                    val target = wirelessTarget ?: AppSettings.wirelessCar(this)
+                    beginWireless(target)
+                }
+            }
         }
         return START_NOT_STICKY
     }
@@ -360,7 +372,8 @@ class UsbLinkForegroundService : Service() {
         }
         startWirelessSession(fresh = true)
         wirelessLink = WirelessLink(this, wirelessLog, wirelessListener).also { it.scan() }
-        armWirelessTimeout(SEARCH_TIMEOUT_MS) { endWireless(WirelessPhase.NOT_FOUND) }
+        val timeoutMs = dev.caraalink.connection.ConnectionRepository.getTimeoutSeconds(this) * 1000L
+        armWirelessTimeout(timeoutMs) { endWireless(WirelessPhase.NOT_FOUND) }
     }
 
     private fun startWirelessSession(fresh: Boolean = false) {
@@ -386,7 +399,8 @@ class UsbLinkForegroundService : Service() {
                         it.copy(wireless = if (reconnecting) WirelessPhase.RECONNECTING else WirelessPhase.CONNECTING, suggestion = null, target = found)
                     }
                     wirelessLink?.connect(match.device.address)
-                    if (!reconnecting) armWirelessTimeout(CONNECT_TIMEOUT_MS) { onAttemptFailed() }
+                    val connectTimeoutMs = dev.caraalink.connection.ConnectionRepository.getTimeoutSeconds(this@UsbLinkForegroundService) * 1000L
+                    if (!reconnecting) armWirelessTimeout(connectTimeoutMs) { onAttemptFailed() }
                 }
                 is CarMatch.SameName -> ConnectionStateHolder.update { it.copy(suggestion = match.device) }
                 CarMatch.None -> {}
@@ -406,6 +420,11 @@ class UsbLinkForegroundService : Service() {
             carHost = null
             connectingTo = null
             if (stopping || wirelessTarget == null) return
+            if (!dev.caraalink.connection.ConnectionRepository.isAutoReconnectEnabled(this@UsbLinkForegroundService)) {
+                wirelessLog.log("link lost -- auto-reconnect disabled")
+                endWireless(WirelessPhase.FAILED)
+                return
+            }
             if (!wirelessStreamed) {
                 wirelessLink?.scan()
                 return
@@ -536,17 +555,33 @@ class UsbLinkForegroundService : Service() {
 
     private fun scheduleTransportReconnect() {
         val accessory = pendingAccessory ?: return
+        val autoReconnect = dev.caraalink.connection.ConnectionRepository.isAutoReconnectEnabled(this)
+        val maxAttempts = dev.caraalink.connection.ConnectionRepository.getMaxReconnectAttempts(this)
         val qd = accessory.manufacturer == QdTransport.MANUFACTURER
+        if (!autoReconnect) {
+            Log.i(TAG, "scheduleTransportReconnect: auto-reconnect disabled")
+            stopSelfCleanly()
+            return
+        }
         // QDLink keeps trying while plugged in; an unplug still stops the service through detachReceiver.
-        if (!qd && transportReconnectAttempts >= MAX_TRANSPORT_RECONNECT_ATTEMPTS) {
+        if (!qd && transportReconnectAttempts >= maxAttempts) {
             Log.w(TAG, "scheduleTransportReconnect: giving up after $transportReconnectAttempts attempts")
+            ConnectionStateHolder.update {
+                it.copy(phase = ConnectionPhase.ERROR, reconnectAttempts = transportReconnectAttempts, lastError = "Reconnect limit reached")
+            }
             stopSelfCleanly()
             return
         }
         transportReconnectAttempts++
-        val delayMs = if (qd) QD_RECONNECT_DELAYS_MS[minOf(transportReconnectAttempts, QD_RECONNECT_DELAYS_MS.size) - 1]
-            else TRANSPORT_RECONNECT_BASE_DELAY_MS * (1L shl (transportReconnectAttempts - 1))
-        Log.i(TAG, "scheduleTransportReconnect: attempt $transportReconnectAttempts in ${delayMs}ms")
+        val delayMs = if (qd) {
+            QD_RECONNECT_DELAYS_MS[minOf(transportReconnectAttempts, QD_RECONNECT_DELAYS_MS.size) - 1]
+        } else {
+            dev.caraalink.connection.ReconnectPolicy.delayForAttempt(transportReconnectAttempts)
+        }
+        ConnectionStateHolder.update {
+            it.copy(phase = ConnectionPhase.RECONNECTING, reconnectAttempts = transportReconnectAttempts)
+        }
+        Log.i(TAG, "scheduleTransportReconnect: attempt $transportReconnectAttempts/$maxAttempts in ${delayMs}ms")
         val runnable = Runnable {
             transportReconnectRunnable = null
             if (!stopping) beginSession(accessory)
@@ -627,25 +662,36 @@ class UsbLinkForegroundService : Service() {
             PendingIntent.FLAG_IMMUTABLE,
         )
 
-        // Drivers see this on every drive, so plain words; the raw error stays in the logs.
         val carName = wirelessTarget?.name ?: snapshot.carName ?: ""
+        val maxAttempts = dev.caraalink.connection.ConnectionRepository.getMaxReconnectAttempts(this)
         val statusText = when {
             snapshot.link == CarLink.WIRELESS && snapshot.wireless == WirelessPhase.RECONNECTING ->
                 getString(R.string.fgs_reconnecting_wireless, carName)
             snapshot.link == CarLink.WIRELESS && snapshot.phase == ConnectionPhase.STREAMING ->
                 getString(R.string.fgs_connected_wireless, carName)
+            snapshot.phase == ConnectionPhase.RECONNECTING ->
+                getString(R.string.fgs_reconnecting_attempt, snapshot.reconnectAttempts.coerceAtLeast(1), maxAttempts)
             else -> cableStatus(snapshot)
         }
 
-        return NotificationCompat.Builder(this, CHANNEL_ID)
+        val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_bridge)
             .setContentTitle(getString(R.string.app_name))
-            .setSubText(getString(R.string.made_by))
             .setContentText(statusText)
+            .setOnlyAlertOnce(true)
             .setOngoing(true)
             .setContentIntent(openAppIntent)
             .addAction(0, getString(R.string.fgs_stop), stopIntent)
-            .build()
+
+        if (snapshot.phase == ConnectionPhase.ERROR) {
+            val retryIntent = PendingIntent.getService(
+                this, 1,
+                Intent(this, UsbLinkForegroundService::class.java).setAction(ACTION_RETRY),
+                PendingIntent.FLAG_IMMUTABLE,
+            )
+            builder.addAction(0, getString(R.string.fgs_retry), retryIntent)
+        }
+        return builder.build()
     }
 
     private fun cableStatus(snapshot: ConnectionSnapshot): String = when (snapshot.phase) {
@@ -672,6 +718,7 @@ class UsbLinkForegroundService : Service() {
         const val ACTION_START_SNIFFER = "dev.caraalink.service.action.START_SNIFFER"
         const val ACTION_START_ADB_PROBE = "dev.caraalink.service.action.START_ADB_PROBE"
         const val ACTION_STOP = "dev.caraalink.service.action.STOP"
+        const val ACTION_RETRY = "dev.caraalink.service.action.RETRY"
         const val ACTION_START_SESSION = "dev.caraalink.service.action.START_SESSION"
         /** A session that just failed stops the service; a leftover ERROR seen by a later update must not. */
         internal fun shouldStopOnError(previous: ConnectionPhase?, snapshot: ConnectionSnapshot): Boolean =

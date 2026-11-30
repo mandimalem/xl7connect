@@ -4,17 +4,28 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- The bridge mark from docs/logo.svg, centred in the adaptive-icon safe zone. -->
-    <group
-        android:scaleX="0.45"
-        android:scaleY="0.45"
-        android:translateX="12.6"
-        android:translateY="19.15">
-        <path
-            android:pathData="M32,102 H152 M44,102 Q92,4 140,102 M68,102 V65 M92,102 V53 M116,102 V65"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="12"
-            android:strokeLineCap="round"
-            android:strokeLineJoin="round" />
-    </group>
+    <!-- Ertiga Connect adaptive icon foreground centered in 66dp safe zone -->
+    <path
+        android:pathData="M29,61 L36.5,39 C38.2,34.5 42.3,32 47,32 L61,32 C65.7,32 69.8,34.5 71.5,39 L79,61"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M34,74 L46,53 M74,74 L62,53"
+        android:strokeColor="#FF93C5FD"
+        android:strokeWidth="4.2"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M54,46 A8.5,8.5 0 1,1 53.99,46 Z"
+        android:strokeColor="#FF06B6D4"
+        android:strokeWidth="4.5" />
+    <path
+        android:pathData="M54,51.2 A3.3,3.3 0 1,1 53.99,51.2 Z"
+        android:fillColor="#FF06B6D4" />
+    <path
+        android:pathData="M26,65 L37,65 M71,65 L82,65"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="4.8"
+        android:strokeLineCap="round" />
 </vector>

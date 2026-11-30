@@ -4,9 +4,8 @@ import dev.caraalink.wireless.NearbyDevice
 import dev.caraalink.wireless.RememberedCar
 
 /**
- * Lifecycle state of the USB link to the head unit. Shared between the
- * foreground service, the connection-diagnostics screen, and the USB
- * sniffer — all three read/update this instead of keeping their own copy.
+ * Lifecycle state of the USB/wireless link to the head unit. Shared between
+ * the foreground service, diagnostics, and transports.
  */
 enum class ConnectionPhase {
     DISCONNECTED,
@@ -21,6 +20,79 @@ enum class CarLink { NONE, CABLE, WIRELESS }
 
 /** Wireless progress for Home; IDLE once connected or when nothing is happening. */
 enum class WirelessPhase { IDLE, SEARCHING, CONNECTING, NOT_FOUND, FAILED, RECONNECTING, WIFI_OFF }
+
+/** Explicit high-level state machine for ConnectionManager and the UI. */
+enum class ManagedConnectionState {
+    IDLE,
+    INITIALIZING,
+    DISCOVERING,
+    DEVICE_FOUND,
+    CONNECTING,
+    CONNECTED_USB,
+    CONNECTED_WIRELESS,
+    DISCONNECTING,
+    DISCONNECTED,
+    RECONNECTING,
+    ERROR,
+    PERMISSION_REQUIRED,
+}
+
+enum class PreferredConnectionMode {
+    AUTOMATIC,
+    USB_PREFERRED,
+    WIRELESS_PREFERRED,
+}
+
+enum class AppThemeMode {
+    SYSTEM,
+    LIGHT,
+    DARK,
+}
+
+enum class RecentConnectionResult {
+    SUCCESS,
+    FAILED,
+    DISCONNECTED,
+}
+
+data class RecentConnection(
+    val deviceName: String,
+    val deviceAddress: String?,
+    val transport: CarLink,
+    val timestampMs: Long,
+    val result: RecentConnectionResult,
+)
+
+data class SystemStatus(
+    val aaServerRunning: Boolean = false,
+    val bluetoothAvailable: Boolean = false,
+    val bluetoothEnabled: Boolean = false,
+    val wifiEnabled: Boolean = false,
+    val usbAttached: Boolean = false,
+    val usbAccessoryName: String? = null,
+)
+
+data class ConnectionManagerUiState(
+    val state: ManagedConnectionState = ManagedConnectionState.IDLE,
+    val transport: CarLink = CarLink.NONE,
+    val deviceName: String? = null,
+    val connectedSinceMs: Long? = null,
+    val reconnectAttempt: Int = 0,
+    val maxReconnectAttempts: Int = 5,
+    val nextRetryDelayMs: Long? = null,
+    val errorMessage: String? = null,
+    val wifiOff: Boolean = false,
+    val suggestion: NearbyDevice? = null,
+    val recentConnection: RecentConnection? = null,
+    val rememberedCar: RememberedCar? = null,
+    val systemStatus: SystemStatus = SystemStatus(),
+    val autoConnect: Boolean = true,
+    val autoReconnect: Boolean = true,
+    val preferredMode: PreferredConnectionMode = PreferredConnectionMode.AUTOMATIC,
+    val timeoutSeconds: Int = 30,
+    val diagnosticLogging: Boolean = true,
+    val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
+)
 
 data class ConnectionSnapshot(
     val phase: ConnectionPhase = ConnectionPhase.DISCONNECTED,
@@ -40,10 +112,7 @@ data class ConnectionSnapshot(
 )
 
 /**
- * Process-wide holder for [ConnectionSnapshot]. No persistence, no
- * cross-process IPC — just a shared in-memory spot so the service and the UI
- * agree on current state without wiring a bound-service interface for what's
- * still an early scaffold.
+ * Process-wide holder for [ConnectionSnapshot].
  */
 object ConnectionStateHolder {
     @Volatile

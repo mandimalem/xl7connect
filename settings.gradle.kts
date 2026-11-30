@@ -12,6 +12,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "CarAALink"
+rootProject.name = "ErtigaConnect"
 include(":app")
 include(":protocol")

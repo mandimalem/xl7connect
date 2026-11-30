@@ -20,11 +20,11 @@ android {
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "io.github.alimorgaan.aabridge"
+        applicationId = "com.usmanar.ertigaconnect"
         minSdk = 29
         targetSdk = 34
-        versionCode = 7
-        versionName = "1.3.0"
+        versionCode = 8
+        versionName = "0.1.0"
         buildConfigField("String", "GIT_SHA", "\"${gitSha()}\"")
     }
 
