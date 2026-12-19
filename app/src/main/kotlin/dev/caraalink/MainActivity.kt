@@ -53,7 +53,7 @@ import dev.caraalink.ui.SetupScreen
 import dev.caraalink.ui.theme.ErtigaConnectTheme
 import dev.caraalink.ui.theme.LocalErtigaColors
 
-enum class Screen { SETUP, HOME, CONNECTION, SETTINGS, HELP, ABOUT, NEARBY, DIAGNOSTICS, LICENSES }
+enum class Screen { SETUP, HOME, CONNECTION, SETTINGS, HELP, ABOUT, NEARBY, DIAGNOSTICS, LICENSES, WEB_LAUNCHER, GALLERY }
 
 /** Main phone activity for Ertiga Connect; also receives Android's USB accessory attach intents. */
 class MainActivity : ComponentActivity() {
@@ -110,7 +110,7 @@ class MainActivity : ComponentActivity() {
                     screen = when (screen) {
                         Screen.NEARBY -> nearbyFrom
                         Screen.DIAGNOSTICS -> previousTab
-                        Screen.HELP, Screen.ABOUT, Screen.LICENSES -> Screen.SETTINGS
+                        Screen.HELP, Screen.ABOUT, Screen.LICENSES, Screen.WEB_LAUNCHER, Screen.GALLERY -> Screen.SETTINGS
                         else -> Screen.HOME
                     }
                 }
@@ -200,6 +200,8 @@ class MainActivity : ComponentActivity() {
                                     screen = Screen.DIAGNOSTICS
                                 },
                                 onLicenses = { screen = Screen.LICENSES },
+                                onWebLauncher = { screen = Screen.WEB_LAUNCHER },
+                                onGallery = { screen = Screen.GALLERY },
                             )
                             Screen.DIAGNOSTICS -> DiagnosticsScreen(onBack = back)
                             Screen.HELP -> HelpScreen(
@@ -208,6 +210,8 @@ class MainActivity : ComponentActivity() {
                             )
                             Screen.ABOUT -> AboutScreen(onBack = back)
                             Screen.LICENSES -> LicensesScreen(onBack = back)
+                            Screen.WEB_LAUNCHER -> dev.caraalink.ui.WebLauncherScreen(onBack = back)
+                            Screen.GALLERY -> dev.caraalink.ui.GalleryScreen(onBack = back)
                             Screen.NEARBY -> NearbyCarsScreen(
                                 onBack = back,
                                 onConnecting = { screen = Screen.HOME },

@@ -22,7 +22,7 @@ class CarDisplay(
     private val context: Context,
     private val onOpenAa: () -> Unit,
 ) {
-    enum class Mode { STATUS, AA }
+    enum class Mode { STATUS, AA, WEB, GALLERY }
 
     private val main = Handler(Looper.getMainLooper())
     private val logger = DiagnosticLogger(context, "car-display")
@@ -56,6 +56,26 @@ class CarDisplay(
         showCurrent()
     }
 
+    /** Show a web page (TV / YouTube / web) on the car display. */
+    fun showWeb(url: String) = main.post {
+        webUrl = url
+        mode = Mode.WEB
+        showCurrent()
+    }
+
+    /** Leave the web page / gallery: back to Android Auto if a session is live, else the status screen. */
+    fun exitWeb() = main.post {
+        mode = if (aaVideoSize != null) Mode.AA else Mode.STATUS
+        showCurrent()
+    }
+
+    /** Show a photo slideshow (content URIs as strings) on the car display. */
+    fun showGallery(uris: List<String>) = main.post {
+        galleryUris = uris
+        mode = Mode.GALLERY
+        showCurrent()
+    }
+
     /**
      * Shows a live Android Auto session at [videoWidth]x[videoHeight] (the
      * resolution actually negotiated with the phone -- see
@@ -83,12 +103,16 @@ class CarDisplay(
     private var aaMargin: Pair<Int, Int> = 0 to 0
     private var aaOnSurface: ((Surface?) -> Unit)? = null
     private var aaOnTouch: ((pointers: List<Triple<Int, Int, Int>>, actionIndex: Int, action: Int) -> Unit)? = null
+    private var webUrl: String? = null
+    private var galleryUris: List<String> = emptyList()
 
     private fun showCurrent() {
         val display = carDisplay?.display ?: return
         presentation?.dismiss()
         presentation = try {
             when {
+                mode == Mode.WEB && webUrl != null -> WebCarPresentation(context, display, webUrl!!)
+                mode == Mode.GALLERY -> GalleryCarPresentation(context, display, galleryUris)
                 mode == Mode.AA && aaVideoSize != null -> aaPresentation(display)
                 else -> {
                     mode = Mode.STATUS

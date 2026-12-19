@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Ertiga Connect</string>
+    <string name="app_name" translatable="false">XL7 Connect</string>
     <string name="app_tagline" translatable="false">Your Drive. Connected.</string>
     <string name="app_subtitle">Android Auto Connectivity Companion</string>
 
@@ -37,7 +37,7 @@
     <string name="fgs_connected_wireless">Wireless Connection aktif (%1$s).</string>
     <string name="fgs_reconnecting_wireless">Koneksi terputus. Mencoba menghubungkan ulang ke %1$s…</string>
     <string name="fgs_reconnecting_attempt">Mencoba menghubungkan ulang (percobaan %1$d/%2$d)…</string>
-    <string name="wireless_open_to_reconnect">Buka Ertiga Connect untuk menghubungkan ulang ke %1$s</string>
+    <string name="wireless_open_to_reconnect">Buka XL7 Connect untuk menghubungkan ulang ke %1$s</string>
 
     <!-- Connection States -->
     <string name="state_idle">Siap</string>
@@ -148,7 +148,7 @@
     <string name="settings_advanced_desc">Resolusi, DPI, frame rate, rute audio, dan profil mobil.</string>
     <string name="settings_updates">Cek Pembaruan</string>
     <string name="settings_help">Panduan &amp; Bantuan</string>
-    <string name="settings_about">Tentang Ertiga Connect</string>
+    <string name="settings_about">Tentang XL7 Connect</string>
     <string name="settings_licenses">Lisensi Open-Source</string>
     <string name="settings_wireless_car">Perangkat Wireless Tersimpan</string>
     <string name="settings_forget">Hapus</string>
@@ -163,7 +163,7 @@
     <string name="diag_empty">Belum ada log event koneksi tercatat.</string>
 
     <!-- Setup Screen -->
-    <string name="setup_title">Setup Ertiga Connect</string>
+    <string name="setup_title">Setup XL7 Connect</string>
     <string name="setup_subtitle">Pengaturan awal sekali saja, sekitar 2 menit.</string>
     <string name="setup_perm_title">Izinkan Notifikasi, Lokasi &amp; Mikrofon</string>
     <string name="setup_perm_body">Notifikasi memberi info status koneksi. Lokasi/Perangkat Terdekat dibutuhkan untuk Wi-Fi Direct. Mikrofon untuk perintah suara.</string>
@@ -174,7 +174,7 @@
     <string name="setup_server_title">Jalankan Android Auto Server</string>
     <string name="setup_server_body">Ketuk ⋮, lalu pilih Start head unit server.</string>
     <string name="setup_car_title">Hubungkan ke Head Unit</string>
-    <string name="setup_car_body">Colokkan kabel USB lalu pilih Ertiga Connect → Always, atau gunakan Wireless Connection.</string>
+    <string name="setup_car_body">Colokkan kabel USB lalu pilih XL7 Connect → Always, atau gunakan Wireless Connection.</string>
     <string name="setup_skip">Lewati ke Beranda</string>
 
     <!-- Nearby Cars -->
@@ -184,7 +184,7 @@
     <string name="nearby_your_car">Head Unit Anda</string>
     <string name="nearby_hint">Tidak muncul? Pastikan layar Head Unit menyala dan membuka halaman EasyConnection / Phone-Link.</string>
     <string name="nearby_permission_title">Izinkan Perangkat Terdekat</string>
-    <string name="nearby_permission_body">Ertiga Connect membutuhkan izin Perangkat Terdekat (Wi-Fi Direct) untuk menemukan Head Unit.</string>
+    <string name="nearby_permission_body">XL7 Connect membutuhkan izin Perangkat Terdekat (Wi-Fi Direct) untuk menemukan Head Unit.</string>
 
     <!-- Help -->
     <string name="help">Bantuan</string>
@@ -193,16 +193,16 @@
     <string name="help_tap_q">Android Auto perlu dijalankan ulang</string>
     <string name="help_tap_a">Server Android Auto berhenti saat HP restart. Ketuk notifikasi, lalu ⋮ → Start head unit server.</string>
     <string name="help_ask_q">HP menanyakan aplikasi mana yang dibuka</string>
-    <string name="help_ask_a">Pilih Ertiga Connect, lalu Always agar otomatis terbuka saat kabel dicolokkan.</string>
+    <string name="help_ask_a">Pilih XL7 Connect, lalu Always agar otomatis terbuka saat kabel dicolokkan.</string>
     <string name="help_setup_again">Jalankan Setup Ulang</string>
 
     <!-- About & Licenses -->
-    <string name="made_by">Dikembangkan oleh Usmanar</string>
+    <string name="made_by">Dibuat oleh ridwanbudiii</string>
     <string name="about_credit">Berbasis proyek open-source AA-Bridge (Ali Morgan) &amp; CarAALink (JObersi10)</string>
     <string name="about_license">Lisensi GNU GPL-3.0 (Open Source)</string>
     <string name="about_source">Kode Sumber di GitHub</string>
-    <string name="about_target_vehicle">Target uji: Suzuki All New Ertiga GX 2022 OEM Head Unit (EasyConnection)</string>
-    <string name="about_disclaimer">Ertiga Connect adalah proyek independen dan tidak berafiliasi resmi dengan Suzuki, Google, Android Auto, EasyConnection, maupun CarbitLink.</string>
+    <string name="about_target_vehicle">Target uji: Suzuki XL7 (EasyConnection)</string>
+    <string name="about_disclaimer">XL7 Connect adalah proyek independen dan tidak berafiliasi resmi dengan Suzuki, Google, Android Auto, EasyConnection, maupun CarbitLink.</string>
 
     <!-- Legacy/Helper short labels -->
     <string name="open_aa">Buka Android Auto</string>
@@ -237,6 +237,6 @@
     <string name="support_paypal" translatable="false">PayPal</string>
     <string name="support_not_in_egypt" translatable="false">PayPal</string>
     <string name="support_in_egypt" translatable="false">InstaPay</string>
-    <string name="car_support_line" translatable="false">Ertiga Connect — Android Auto Companion</string>
+    <string name="car_support_line" translatable="false">XL7 Connect — Android Auto Companion</string>
     <string name="car_support_open_aa" translatable="false">Buka Android Auto</string>
 </resources>

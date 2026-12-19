@@ -58,6 +58,8 @@ fun SettingsScreen(
     onAbout: () -> Unit,
     onDiagnostics: () -> Unit,
     onLicenses: () -> Unit,
+    onWebLauncher: () -> Unit,
+    onGallery: () -> Unit,
 ) {
     val context = LocalContext.current
     val colors = LocalErtigaColors.current
@@ -227,6 +229,24 @@ fun SettingsScreen(
                     title = stringResource(R.string.settings_advanced),
                     subtitle = stringResource(R.string.settings_advanced_desc),
                     onClick = { context.startActivity(Intent(context, SettingsActivity::class.java)) },
+                )
+            }
+
+            // Hiburan di layar mobil (tanpa akun / tanpa langganan)
+            SectionTitle("Hiburan di Mobil")
+            ErtigaCard {
+                SettingsNavRow(
+                    icon = painterResource(R.drawable.ic_usb),
+                    title = "TV & Web di Mobil",
+                    subtitle = "Buka YouTube / TV / web di layar Head Unit",
+                    onClick = onWebLauncher,
+                )
+                HorizontalDivider(Modifier.padding(vertical = 4.dp), color = colors.border)
+                SettingsNavRow(
+                    icon = painterResource(R.drawable.ic_tune),
+                    title = "Galeri di Mobil",
+                    subtitle = "Tampilkan foto HP sebagai slideshow di layar mobil",
+                    onClick = onGallery,
                 )
             }
 

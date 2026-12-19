@@ -78,7 +78,7 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                         uiState.deviceName,
                     )
                     val clipboard = context.getSystemService(ClipboardManager::class.java)
-                    clipboard?.setPrimaryClip(ClipData.newPlainText("Ertiga Connect Diagnostics", report))
+                    clipboard?.setPrimaryClip(ClipData.newPlainText("XL7 Connect Diagnostics", report))
                     Toast.makeText(context, R.string.diag_copied, Toast.LENGTH_SHORT).show()
                 },
             )

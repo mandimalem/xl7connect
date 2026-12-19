@@ -270,7 +270,7 @@ fun ErtigaBrandHeader(
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "Ertiga Connect",
+                        text = "XL7 Connect",
                         style = MaterialTheme.typography.titleMedium,
                         color = colors.textPrimary,
                         fontWeight = FontWeight.Bold,

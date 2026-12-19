@@ -28,6 +28,8 @@
          opening the release page and making the user do it) needs this on
          API 26+, same as any app distributed outside the Play Store. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Media3 playback foreground service (radio) on API 34+. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
     <!-- Package visibility (API 30+): needed to launch Android Auto for the
          one-click head-unit-server start. -->
@@ -42,6 +44,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
         android:allowBackup="false"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:theme="@style/Theme.CarAALink">
 
         <activity
@@ -89,6 +92,24 @@
             android:exported="false"
             android:foregroundServiceType="connectedDevice|microphone|location" />
 
+
+        <!-- Marks the app as an Android Auto media app so the radio service appears in the car media UI. -->
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/automotive_app_desc" />
+
+        <!-- Radio media app (no account / no gate). Browsable in Android Auto. -->
+        <service
+            android:name=".media.RadioLibraryService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaLibraryService" />
+                <action android:name="android.media.browse.MediaBrowserService" />
+                <!-- Hardware/steering media buttons (play/pause/next/prev) route to this session. -->
+                <action android:name="android.intent.action.MEDIA_BUTTON" />
+            </intent-filter>
+        </service>
 
         <provider
             android:name="androidx.core.content.FileProvider"

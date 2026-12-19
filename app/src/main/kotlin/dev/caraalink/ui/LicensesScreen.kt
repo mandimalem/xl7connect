@@ -23,7 +23,7 @@ fun LicensesScreen(onBack: () -> Unit) {
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "Ertiga Connect adalah perangkat lunak bebas (open-source) berbasis AA-Bridge (Ali Morgan) dan CarAALink (JObersi10), didistribusikan di bawah lisensi GPL-3.0.",
+                text = "XL7 Connect adalah perangkat lunak bebas (open-source) berbasis AA-Bridge (Ali Morgan) dan CarAALink (JObersi10), didistribusikan di bawah lisensi GPL-3.0.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.textSecondary,
             )

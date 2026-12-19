@@ -117,6 +117,9 @@ class CarSession(
         pollThread = null
         AndroidAutoServer.cancelNeedsTap(context)
         dev.caraalink.aa.AaReconnectBus.onVideoSettingsChanged = null
+        dev.caraalink.aa.WebLauncherBus.onShowWeb = null
+        dev.caraalink.aa.WebLauncherBus.onExitWeb = null
+        dev.caraalink.aa.WebLauncherBus.onShowGallery = null
         // Closing an Android Auto connection mid-handshake wedges its server ("Already connected" later).
         if (!keepAndroidAuto) dev.caraalink.aa.AaSessionProbe.active?.stop()
         aaDecoder?.stop()
@@ -352,6 +355,20 @@ class CarSession(
             // A warm restart needs a moment for gearhead to tear down the old session.
             aaWatchdog.postDelayed({ if (mayAutoOpenAa(released, display.screen)) openAndroidAuto() }, 1500)
         }
+        // The phone's web launcher (ui/WebLauncherScreen) signals through this bus to
+        // draw a WebView (TV / YouTube / web) on the car display and to return to AA.
+        dev.caraalink.aa.WebLauncherBus.onShowWeb = { url ->
+            logger.log("web launcher: showing on car display")
+            display.showWeb(url)
+        }
+        dev.caraalink.aa.WebLauncherBus.onExitWeb = {
+            logger.log("web launcher: exit -> back to Android Auto")
+            display.exitWeb()
+        }
+        dev.caraalink.aa.WebLauncherBus.onShowGallery = { uris ->
+            logger.log("web launcher: showing gallery (${uris.size} photos) on car display")
+            display.showGallery(uris)
+        }
         val config = dev.caraalink.aa.AaServiceDiscovery.configFromSettings(context)
         val fillMode = dev.caraalink.settings.AppSettings.aaFillMode(context)
         logger.log(
@@ -371,6 +388,7 @@ class CarSession(
             heightMargin = config.heightMargin,
             onSurface = { surface ->
                 if (surface != null) {
+                    aaDecoder?.stop()
                     val dec = dev.caraalink.aa.AaVideoDecoder(config.resolution.width, config.resolution.height)
                     dec.start(surface)
                     aaDecoder = dec

@@ -88,7 +88,7 @@ object DiagnosticEventStore {
         transport: CarLink,
         deviceName: String?,
     ): String = buildString {
-        appendLine("=== Ertiga Connect Diagnostics ===")
+        appendLine("=== XL7 Connect Diagnostics ===")
         appendLine("App Version: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) [${BuildConfig.GIT_SHA}]")
         appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL} (Android ${Build.VERSION.RELEASE}, SDK ${Build.VERSION.SDK_INT})")
         appendLine("State: $currentState | Transport: $transport | Target: ${deviceName ?: "-"}")

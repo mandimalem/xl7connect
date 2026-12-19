@@ -28,8 +28,10 @@ import java.net.URL
  */
 object UpdateChecker {
 
-    private const val OWNER = "usmanargit"
-    private const val REPO = "usmanar-AA-Bridge"
+    // Repo publik milik pengguna (berisi source + Release APK). Harus PUBLIK agar
+    // aset APK-nya bisa diunduh app untuk update otomatis.
+    private const val OWNER = "mandimalem"
+    private const val REPO = "xl7connect"
     private const val CHANNEL_ID = "app_updates"
     private const val NOTIFICATION_ID = 4
 
@@ -46,15 +48,16 @@ object UpdateChecker {
 
     /** [manual] controls whether a "you're up to date" / error Toast shows; a found update always prompts. */
     fun checkNow(context: Context, manual: Boolean) {
+        if (OWNER.isBlank() || REPO.isBlank()) return
         Thread({
             val result = runCatching { checkLatestRelease() }
             val outcome = result.getOrNull()
             logger(context).log("update check: ${result.exceptionOrNull() ?: outcome ?: "up to date"}")
             android.os.Handler(android.os.Looper.getMainLooper()).post {
                 when {
-                    result.isFailure -> if (manual) toast(context, "Update check failed: ${result.exceptionOrNull()?.message}")
+                    result.isFailure -> if (manual) toast(context, "Cek pembaruan gagal: ${result.exceptionOrNull()?.message}")
                     outcome != null -> promptUpdate(context, outcome)
-                    manual -> toast(context, "Already on the latest release")
+                    manual -> toast(context, "Sudah versi terbaru")
                 }
             }
         }, "UpdateChecker").start()
@@ -146,7 +149,7 @@ object UpdateChecker {
         dest.delete()
         val request = DownloadManager.Request(Uri.parse(apkUrl))
             .setTitle(title)
-            .setDescription("Downloading AA Bridge update")
+            .setDescription("Mengunduh pembaruan XL7 Connect")
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
             .setDestinationUri(Uri.fromFile(dest))
         val manager = context.getSystemService(DownloadManager::class.java)

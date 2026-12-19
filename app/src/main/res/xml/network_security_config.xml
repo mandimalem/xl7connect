@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  HTTPS everywhere by default. Cleartext (http://) is allowed only for the few
+  radio stream hosts that do not offer HTTPS, so those stations still play.
+  Add a <domain> line here if you add another http-only stream in RadioStation.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <!-- Retjo Buntung 99.4 FM (http Icecast) -->
+        <domain includeSubdomains="false">45.64.97.82</domain>
+    </domain-config>
+</network-security-config>
