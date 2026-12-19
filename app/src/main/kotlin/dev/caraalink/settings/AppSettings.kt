@@ -28,6 +28,10 @@ object AppSettings {
     fun carConnectedOnce(context: Context): Boolean = prefs(context).getBoolean("car_connected_once", false)
     fun setCarConnectedOnce(context: Context) = prefs(context).edit().putBoolean("car_connected_once", true).apply()
 
+    /** User-chosen display name for the head unit; overrides the name the head unit reports. Blank = use reported. */
+    fun customCarName(context: Context): String = prefs(context).getString("custom_car_name", "")?.trim().orEmpty()
+    fun setCustomCarName(context: Context, value: String) = prefs(context).edit().putString("custom_car_name", value.trim()).apply()
+
     fun supportHelped(context: Context): Boolean = prefs(context).getBoolean("support_helped", false)
     fun setSupportHelped(context: Context) = prefs(context).edit().putBoolean("support_helped", true).apply()
     fun supported(context: Context): Boolean = prefs(context).getBoolean("support_supported", false)

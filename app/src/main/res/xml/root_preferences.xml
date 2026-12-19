@@ -93,6 +93,10 @@
     </PreferenceCategory>
 
     <PreferenceCategory android:title="Connection">
+        <EditTextPreference
+            android:key="custom_car_name"
+            android:title="Nama mobil (tampilan)"
+            android:summary="Ganti nama yang dilaporkan head unit (mis. XL7). Kosongkan untuk pakai bawaan." />
         <SwitchPreferenceCompat
             android:key="auto_reconnect_usb"
             android:title="Auto-reconnect"

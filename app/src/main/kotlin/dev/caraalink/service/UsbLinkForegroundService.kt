@@ -662,7 +662,8 @@ class UsbLinkForegroundService : Service() {
             PendingIntent.FLAG_IMMUTABLE,
         )
 
-        val carName = wirelessTarget?.name ?: snapshot.carName ?: ""
+        val carName = dev.caraalink.settings.AppSettings.customCarName(this).takeIf { it.isNotBlank() }
+            ?: wirelessTarget?.name ?: snapshot.carName ?: ""
         val maxAttempts = dev.caraalink.connection.ConnectionRepository.getMaxReconnectAttempts(this)
         val statusText = when {
             snapshot.link == CarLink.WIRELESS && snapshot.wireless == WirelessPhase.RECONNECTING ->

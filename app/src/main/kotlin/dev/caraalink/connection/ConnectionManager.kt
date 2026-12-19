@@ -110,7 +110,8 @@ object ConnectionManager {
             else -> null
         }
 
-        val deviceName = snapshot.carName
+        val deviceName = dev.caraalink.settings.AppSettings.customCarName(appContext).takeIf { it.isNotBlank() }
+            ?: snapshot.carName
             ?: snapshot.target?.name
             ?: snapshot.accessoryModel?.let { "${snapshot.accessoryManufacturer.orEmpty()} $it".trim() }
 
