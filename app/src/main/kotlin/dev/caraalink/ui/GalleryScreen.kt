@@ -45,14 +45,10 @@ fun GalleryScreen(onBack: () -> Unit) {
         if (uris.isNotEmpty()) picked = uris
     }
 
+    // SubScreen already wraps its content in a vertical scroll; don't nest another
+    // (nested verticalScroll crashes with "infinity maximum height constraints").
     SubScreen(title = "Galeri di Mobil", onBack = onBack) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (!WebLauncherBus.isActive) {
                 Text(
                     text = "Hubungkan ke Head Unit dulu. Foto akan tampil di layar mobil setelah Android Auto aktif.",

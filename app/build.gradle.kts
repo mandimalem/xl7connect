@@ -23,8 +23,8 @@ android {
         applicationId = "com.xl7connect.app"
         minSdk = 29
         targetSdk = 34
-        versionCode = 14
-        versionName = "0.2.2"
+        versionCode = 15
+        versionName = "0.2.3"
         buildConfigField("String", "GIT_SHA", "\"${gitSha()}\"")
     }
 
