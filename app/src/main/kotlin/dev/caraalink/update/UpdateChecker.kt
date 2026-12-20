@@ -64,27 +64,19 @@ object UpdateChecker {
     }
 
     /**
-     * Returns info for a newer tagged release, else null. `/releases/latest`
-     * is a hard 404 (not an empty list) when the repo has never had a single
-     * Release published. That's "nothing to compare against", not a
-     * failure -- treated as up to date, no error surfaced.
+     * Uses the releases Atom feed on github.com instead of api.github.com, whose
+     * unauthenticated limit (60/hour per IP) returns 403 on shared mobile/carrier
+     * (CGNAT) IPs. The feed's first entry is the latest release; its tag link gives
+     * the version, and the APK asset URL is built from our fixed naming.
      */
     private fun checkLatestRelease(): UpdateInfo? {
-        val body = get("https://api.github.com/repos/$OWNER/$REPO/releases/latest") ?: return null
-        val json = JSONObject(body)
-        val tag = json.getString("tag_name").removePrefix("v")
-        if (tag == BuildConfig.VERSION_NAME) return null
-        return UpdateInfo("Update available: v$tag", json.getString("html_url"), apkAssetUrl(json))
-    }
-
-    /** First `.apk` asset's direct download URL, or null if the release has none attached. */
-    private fun apkAssetUrl(release: JSONObject): String? {
-        val assets = release.optJSONArray("assets") ?: return null
-        for (i in 0 until assets.length()) {
-            val asset = assets.getJSONObject(i)
-            if (asset.getString("name").endsWith(".apk")) return asset.getString("browser_download_url")
-        }
-        return null
+        val body = get("https://github.com/$OWNER/$REPO/releases.atom") ?: return null
+        val tag = Regex("releases/tag/([^\"/<]+)").find(body)?.groupValues?.get(1) ?: return null
+        val version = tag.removePrefix("v")
+        if (version == BuildConfig.VERSION_NAME) return null
+        val apkUrl = "https://github.com/$OWNER/$REPO/releases/download/$tag/XL7Connect-$tag.apk"
+        val htmlUrl = "https://github.com/$OWNER/$REPO/releases/tag/$tag"
+        return UpdateInfo("Pembaruan tersedia: v$version", htmlUrl, apkUrl)
     }
 
     /** null on a 404 (nothing there to compare against); throws on any other non-2xx. */
@@ -92,7 +84,9 @@ object UpdateChecker {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 5000
             readTimeout = 5000
-            setRequestProperty("Accept", "application/vnd.github+json")
+            instanceFollowRedirects = true
+            setRequestProperty("User-Agent", "XL7Connect/${BuildConfig.VERSION_NAME}")
+            setRequestProperty("Accept", "application/atom+xml")
         }
         return try {
             when (conn.responseCode) {
