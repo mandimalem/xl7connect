@@ -55,6 +55,14 @@ Setelah terpasang, aplikasi mengecek rilis terbaru di repo ini dan menawarkan
 
 ---
 
+## Lapor bug / masukan
+
+Ketemu bug atau punya saran? Buka **[Issues](https://github.com/mandimalem/xl7connect/issues)**
+di repo ini. Sertakan: mobil & head unit, metode koneksi (USB/Wireless), versi aplikasi,
+dan langkah yang membuat masalah muncul.
+
+---
+
 ## Peringatan
 
 - **Gunakan hanya saat kendaraan parkir.** Jangan berinteraksi dengan aplikasi saat

@@ -225,18 +225,4 @@
     <string name="link_wireless_short">Wireless</string>
     <string name="link_cable_short">USB</string>
 
-    <!-- Support strings retained for existing SupportDialog compatibility -->
-    <string name="support_if_helped" translatable="false">Dukung pengembang upstream AA-Bridge</string>
-    <string name="support_popup_body" translatable="false">Aplikasi ini dibangun di atas proyek open-source AA-Bridge oleh Ali Morgan.</string>
-    <string name="support_action" translatable="false">Dukungan Upstream</string>
-    <string name="support_not_now" translatable="false">Nanti</string>
-    <string name="support_already" translatable="false">Sudah</string>
-    <string name="support_thanks" translatable="false">Terima kasih!</string>
-    <string name="support_banner" translatable="false">Proyek open-source berbasis AA-Bridge</string>
-    <string name="support_instapay" translatable="false">InstaPay</string>
-    <string name="support_paypal" translatable="false">PayPal</string>
-    <string name="support_not_in_egypt" translatable="false">PayPal</string>
-    <string name="support_in_egypt" translatable="false">InstaPay</string>
-    <string name="car_support_line" translatable="false">XL7 Connect — Android Auto Companion</string>
-    <string name="car_support_open_aa" translatable="false">Buka Android Auto</string>
 </resources>
