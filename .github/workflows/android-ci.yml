@@ -36,18 +36,34 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      # Maven Central rate-limits GitHub's shared runners (HTTP 429), so a cold
+      # dependency download can fail transiently. Retry a few times before giving up.
       - name: Build debug APK
         id: build_apk
-        run: ./gradlew assembleDebug --no-daemon
+        run: |
+          n=0
+          until ./gradlew assembleDebug --no-daemon; do
+            n=$((n + 1))
+            [ "$n" -ge 3 ] && exit 1
+            echo "::warning::Gradle build attempt $n failed (likely a transient Maven 429); retrying in 25s"
+            sleep 25
+          done
 
       - name: Run unit tests
         id: unit_tests
-        run: ./gradlew testDebugUnitTest --no-daemon
+        run: |
+          n=0
+          until ./gradlew testDebugUnitTest --no-daemon; do
+            n=$((n + 1))
+            [ "$n" -ge 3 ] && exit 1
+            echo "::warning::Gradle test attempt $n failed; retrying in 25s"
+            sleep 25
+          done
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: ertiga-connect-debug-apk
+          name: xl7connect-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           retention-days: 14
 
@@ -55,12 +71,9 @@ jobs:
         if: always()
         run: |
           {
-            echo "### Ertiga Connect CI Summary"
+            echo "### XL7 Connect CI Summary"
             echo ""
-            echo "| Check | Status |"
-            echo "|---|---|"
-            echo "| **Build (`assembleDebug`)** | ${{ steps.build_apk.outcome }} |"
-            echo "| **Unit Tests (`testDebugUnitTest`)** | ${{ steps.unit_tests.outcome }} |"
-            echo "| **APK Artifact** | \`ertiga-connect-debug-apk\` (\`app/build/outputs/apk/debug/app-debug.apk\`) |"
-            echo "| **Commit SHA** | \`${{ github.sha }}\` |"
+            echo "- Build (assembleDebug): ${{ steps.build_apk.outcome }}"
+            echo "- Unit tests (testDebugUnitTest): ${{ steps.unit_tests.outcome }}"
+            echo "- Commit: ${{ github.sha }}"
           } >> "$GITHUB_STEP_SUMMARY"
